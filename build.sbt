@@ -81,3 +81,11 @@ Test / testOptions += Tests.Argument(TestFrameworks.ScalaTest, "-oDFT") // T => 
 enablePlugins(JavaAppPackaging)
 
 Debian / debianPackageDependencies ++= Seq("default-jre")
+
+// Several dependencies ship their own module-info.class (Java module descriptors), which a fat jar doesn't need
+assembly / assemblyMergeStrategy := {
+  case PathList(ps @ _*) if ps.last == "module-info.class" => MergeStrategy.discard
+  case x =>
+    val oldStrategy = (assembly / assemblyMergeStrategy).value
+    oldStrategy(x)
+}
